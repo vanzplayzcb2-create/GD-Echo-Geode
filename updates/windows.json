@@ -1,0 +1,9 @@
+{
+  "id": "okad8m.gdecho",
+  "version": "v0.11.0",
+  "sha256": "c1793e6025a59e8f90f10a5d6ed022646d1e846d94ec8d7742c5ad25d0859d9c",
+  "gd": "2.2091",
+  "geode": "6.1.0",
+  "first": "New Updates panel and main menu badge",
+  "second": "Verified installs with a local backup"
+}

@@ -33,6 +33,8 @@ long long nowMs() {
 #undef min
 #undef max
 #include <wincrypt.h>
+#include <Geode/utils/file.hpp>
+#include "upgrade.hpp"
 #pragma comment(lib, "crypt32.lib")
 namespace echo {
 using namespace geode::utils;
@@ -298,6 +300,7 @@ NineSlice* surface(CCNode* parent,float x,float y,float w,float h,ccColor3B tint
     parent->addChild(bg,z);
     return bg;
 }
+#include "updates.inc"
 class Studio : public geode::Popup {
     CCLabelBMFont* labels[12]{};
     NineSlice* plates[12]{};
@@ -467,6 +470,8 @@ class Panel : public geode::Popup {
     int mode=0;
     CCLabelBMFont* modeLabel=nullptr;
     CCLayerColor* fill=nullptr;
+    CCLabelBMFont* updateLabel=nullptr;
+    void updates(CCObject*){upgrade::Updates::open();}
     void cycle(CCObject*){mode=(mode+1)%3;tick(0);}
     void clips(CCObject*){Studio::openStudio();}
     CCMenuItemSpriteExtra *unlink=nullptr;
@@ -483,12 +488,16 @@ class Panel : public geode::Popup {
         l->setPosition({w/2,15.5f});l->limitLabelWidth(w-10,.4f,.14f);base->addChild(l,1);
         if(danger)l->setColor(ccc3(255,167,187));
         if(primary)mainLabel=l;
+        if(std::string_view(text)=="Updates")updateLabel=l;
         if(std::string_view(text)=="Normal")modeLabel=l;
         auto b=CCMenuItemSpriteExtra::create(base,this,cb);
         b->setID("panel-"_spr+std::string(text));
         b->setPosition({x,y});m_buttonMenu->addChild(b);return b;
     }
     void tick(float){
+        auto up=upgrade::phase==upgrade::Phase::installed?"Restart":upgrade::pending()?"Update!":"Updates";
+        if(std::string_view(updateLabel->getString())!=up){updateLabel->setString(up);updateLabel->limitLabelWidth(69,.36f,.12f);}
+        updateLabel->setColor(upgrade::pending()?ccc3(255,210,95):ccc3(128,235,255));
         bool linked=!token.empty(),waiting=!ticket.empty();
         if(!linked)confirming=false;
         account->setString(linked?("@"+who).c_str():"PRIVATE SYNC");
@@ -543,7 +552,8 @@ public:
         surface(p->m_mainLayer,207,139,405,269,{12,18,37});
         p->label("GD",49,251,.59f,38,{247,250,255});
         p->label("ECHO",105,251,.59f,70,{100,255,220});
-        p->account=p->label("PRIVATE SYNC",308,251,.42f,163,{177,191,255});
+        p->button(185,251,78,"Updates",menu_selector(Panel::updates));
+        p->account=p->label("PRIVATE SYNC",312,251,.42f,163,{177,191,255});
         p->label("This session",90,215,.44f,135,{226,234,255});
         p->label("Mode",248,215,.32f,48,{146,171,217});
         p->button(338,215,112,"Normal",menu_selector(Panel::cycle));
@@ -572,17 +582,28 @@ public:
 };
 }
 class $modify(EchoMenu,MenuLayer){
+    struct Fields { CCNode* news=nullptr; };
+    void echoNews(float){
+        if(m_fields->news)m_fields->news->setVisible(echo::upgrade::pending());
+        if(!echo::upgrade::working()&&!echo::upgrade::pending())unschedule(schedule_selector(EchoMenu::echoNews));
+    }
     bool init(){
         if(!MenuLayer::init())return false;
 
+        echo::upgrade::check(true);
         auto circle=echo::echoButton(42);
+        auto badge=CCNode::create();badge->setPosition({36,36});circle->addChild(badge,8);
+        echo::surface(badge,0,0,17,17,{238,59,96});
+        auto mark=CCLabelBMFont::create("!","bigFont.fnt");mark->setScale(.39f);badge->addChild(mark,2);
+        m_fields->news=badge;badge->setVisible(echo::upgrade::pending());
+        if(echo::upgrade::working())schedule(schedule_selector(EchoMenu::echoNews),.5f);
         auto b=CCMenuItemSpriteExtra::create(circle,this,menu_selector(EchoMenu::onEcho));
         b->setID("echo-connect"_spr);
         if(auto menu=typeinfo_cast<CCMenu*>(getChildByID("bottom-menu"));menu&&menu->getLayout()){menu->addChild(b);menu->updateLayout();}
         else {auto m=CCMenu::create();m->setID("home-fallback"_spr);m->setPosition({30,105});m->addChild(b);addChild(m,10);}
         echo::restorePreset();echo::Pump::start();echo::sync();return true;
     }
-    void onEcho(CCObject*){echo::Panel::showEcho();}
+    void onEcho(CCObject*){schedule(schedule_selector(EchoMenu::echoNews),.5f);echo::Panel::showEcho();}
 };
 
 class $modify(EchoPause,PauseLayer){

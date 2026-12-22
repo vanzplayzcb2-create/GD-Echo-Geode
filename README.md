@@ -1,10 +1,16 @@
 # GD Echo · Windows beta
 
-[Download GD Echo v0.10.0 for Geode](https://raw.githubusercontent.com/vanzplayzcb2-create/GD-Echo-Geode/main/downloads/v0.10.0/okad8m.gdecho.geode) · Geometry Dash 2.2091 · Geode 6.1.0
+[Download GD Echo v0.11.0 for Geode](https://raw.githubusercontent.com/vanzplayzcb2-create/GD-Echo-Geode/main/downloads/v0.11.0/okad8m.gdecho.geode) · Geometry Dash 2.2091 · Geode 6.1.0
 
 GD Echo tracks classic attempts and saves gameplay clips locally. The main menu shows session stats. The pause menu opens recording controls directly. You can use both without a GD Echo account.
 
-## Install or update
+## In-game updates
+
+Once v0.11.0 is installed, open **ECHO → Updates** from the main menu. Echo checks this public GitHub repository once at startup unless you turn off **Auto check**. No account is required. Check now fetches the release information manually.
+
+When a new compatible version appears, review the changes, select **Update now** and wait for **Installed**. Close and reopen GD. Echo downloads only its own versioned Windows package, verifies its SHA-256 and metadata, and saves a backup beside the installed file. If you need to roll back, close GD, move the new file out of the mods folder and rename the previous .bak to `okad8m.gdecho.geode`.
+
+## First install or manual update
 
 1. Close Geometry Dash. In Steam, right-click Geometry Dash and choose **Manage → Browse local files**.
 2. Open `geode/mods`. If you already have `okad8m.gdecho.geode`, move that file outside the mods folder as a backup.
@@ -27,6 +33,6 @@ Use a Windows C++23 toolchain with CMake, Geode CLI and the Geode SDK. Set `GEOD
 
 This is an independent beta with AI-generated code. It has not been reviewed or listed by the Geode Index. The Windows build passed automated checks. In-game layout and recording performance still need testing on real setups.
 
-SHA-256 of the v0.10.0 package
+SHA-256 of the v0.11.0 package
 
-`7616190ebb539fc5bf32f6e098f5d6796c549571e4c5b197faeb2b9f7bf422a4`
+`c1793e6025a59e8f90f10a5d6ed022646d1e846d94ec8d7742c5ad25d0859d9c`
