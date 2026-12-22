@@ -1,0 +1,11 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "id": "okad8m.gdecho",
+  "name": "GD Echo",
+  "version": "v0.10.0",
+  "developer": "okad8m",
+  "description": "Classic run tracking, local clips, voice processing and private website presets. Open Echo from the main menu or pause screen."
+}
